@@ -12,10 +12,10 @@ export async function getEmployees(): Promise<Employee[]> {
     return response.json() as Promise<Employee[]>;
 }
 
+
 export async function createEmployee(
     employee: EmployeeRequest
 ): Promise<Employee> {
-
     const response = await fetch(API_URL, {
         method: "POST",
         headers: {
@@ -25,7 +25,15 @@ export async function createEmployee(
     });
 
     if (!response.ok) {
-        throw new Error("Failed to create employee");
+        const errorData = await response.json();
+
+    const validationMessages = Object.values(
+        errorData.errors ?? {}
+    ).join(", ");
+
+    throw new Error(
+        validationMessages || errorData.message || "Something went wrong"
+    );
     }
 
     return response.json() as Promise<Employee>;
